@@ -4,7 +4,7 @@ go 1.27.3
 
 require (
 	github.com/moby/buildkit v0.35.1
-	mvdan.cc/sh/v3 v3.14.1
+	mvdan.cc/sh/v3 v3.15.0
 )
 
 require (
