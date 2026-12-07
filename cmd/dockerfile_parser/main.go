@@ -13,6 +13,7 @@ import (
 func main() {
 	dockerfilePath := flag.String("dockerfile", "", "Path to Dockerfile to parse (default: stdin)")
 	outputPath := flag.String("output", "", "Path to output JSON file (default: stdout)")
+	externalImages := flag.Bool("external-images", false, "Output a sorted JSON array of external image references")
 	flag.Parse()
 
 	var r io.Reader
@@ -37,13 +38,19 @@ func main() {
 		r = os.Stdin
 	}
 
-	layers, err := dockerfile.Parse(r)
+	var output any
+	var err error
+	if *externalImages {
+		output, err = dockerfile.ExternalImages(r)
+	} else {
+		output, err = dockerfile.Parse(r)
+	}
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error parsing Dockerfile: %v\n", err)
 		os.Exit(1)
 	}
 
-	data, err := json.MarshalIndent(layers, "", "  ")
+	data, err := json.MarshalIndent(output, "", "  ")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error marshaling JSON: %v\n", err)
 		os.Exit(1)

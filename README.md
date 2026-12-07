@@ -19,6 +19,27 @@ containers.toolchains(from_source = True)
 
 ## Usage
 
+### List external Dockerfile images
+
+The parser CLI outputs the Dockerfile AST by default. The `--external-images`
+flag outputs a sorted JSON array of image references, deduplicated by literal
+spelling.
+
+```sh
+dockerfile_parser --external-images --dockerfile Dockerfile
+```
+
+The distributed CLI parses this mode with its bundled stable BuildKit grammar,
+regardless of the Dockerfile's `# syntax=` directive.
+
+The list covers `FROM`, `COPY --from`, and `RUN --mount=...,from=...` across
+all stages. When a literal `FROM` inherits a stage in the same Dockerfile, the
+list also includes the sources used by its `ONBUILD COPY` and `ONBUILD RUN`
+triggers. A stage without a local child defers its triggers to downstream builds.
+The CLI skips external image metadata, local stage references, `scratch`, and
+build-argument-dependent `FROM` values. It reports literal references supplied
+by named build contexts as written.
+
 ### Extract a file or directory
 
 ```starlark

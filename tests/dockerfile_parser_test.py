@@ -116,6 +116,21 @@ class DockerfileParserTest(unittest.TestCase):
         self.assertIn("children", run_layer["shell_ast"])
         self.assertGreater(len(run_layer["shell_ast"]["children"]), 0)
 
+    def test_external_images_output(self):
+        for dockerfile, expected in (
+            ("FROM scratch\n", []),
+            ("FROM alpine:3.20\n", ["alpine:3.20"]),
+        ):
+            with self.subTest(dockerfile=dockerfile):
+                proc = subprocess.run(
+                    [str(self.parser_bin), "--external-images"],
+                    input=dockerfile,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertEqual(json.loads(proc.stdout), expected)
+
     def test_multistage_dockerfile(self):
         layers = self.run_parser(self.testdata_dir / "Dockerfile.multistage")
 
