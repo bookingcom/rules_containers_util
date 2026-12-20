@@ -35,6 +35,7 @@ EOF
   if [ "${profile}" = "buildbuddy-rbe" ]; then
     echo "common:buildbuddy-rbe --remote_executor=grpcs://${ENDPOINT}" >> "${target_file}"
   fi
+  echo "common:buildbuddy --bes_header=x-buildbuddy-api-key=${API_KEY}" >> "${target_file}"
   echo "common:buildbuddy --remote_header=x-buildbuddy-api-key=${API_KEY}" >> "${target_file}"
 }
 
